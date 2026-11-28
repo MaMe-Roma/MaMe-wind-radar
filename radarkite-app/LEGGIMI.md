@@ -1,6 +1,6 @@
-# Radar kite 4.1.2
+# Radar kite 4.1.3
 
-Novità: sul Mac l'app non risulta più "danneggiata" (4.1.2); il PDF per il telefono si crea anche quando Edge o Chrome ci mettono qualche secondo (4.1.1).
+Novità: nuovo spot Vigna di Valle sul lago di Bracciano, solo con tramontana e grecale, con la stazione Bracciano Lungolago e la temperatura dell'acqua stimata (4.1.3); sul Mac l'app non risulta più "danneggiata" (4.1.2); il PDF per il telefono si crea anche quando Edge o Chrome ci mettono qualche secondo (4.1.1).
 
 Radar kite mostra il vento previsto (Windguru e un secondo modello) e quello delle stazioni sugli spot da kite del Lazio: giorni firing, meteo, onde, tempi di viaggio e un diario delle uscite.
 Autore MadHatterMatt · idee e suggerimenti: arch.mattia.merusi+radarkite@gmail.com
