@@ -406,8 +406,8 @@ pub fn url_aria_lago(s: &Spot) -> String {
 }
 
 /// Stima dell'acqua del lago in superficie (non c'e' una misura pubblica): un lago profondo come Bracciano
-/// segue l'aria con circa un mese di ritardo. Media mobile esponenziale di 30 giorni delle medie giornaliere
-/// dell'aria, piu' 2 gradi, mai sotto 8. Errore tipico 1-2 gradi: nella pagina e' scritta come stima.
+/// segue l'aria con circa tre settimane di ritardo (massimo ad agosto, minimo a febbraio). Media mobile esponenziale
+/// di 20 giorni delle medie giornaliere dell'aria, piu' 2 gradi, mai sotto 8. Errore tipico 1-2 gradi: nella pagina e' una stima.
 pub fn stima_acqua_lago(testo: &str) -> Result<f64, String> {
     let j: Value = serde_json::from_str(testo.trim_start_matches('\u{feff}')).map_err(|e| format!("risposta non valida: {e}"))?;
     let h = j.get("hourly").ok_or("manca hourly")?;
@@ -431,7 +431,7 @@ pub fn stima_acqua_lago(testo: &str) -> Result<f64, String> {
     }
     let mut m = medie[..30].iter().sum::<f64>() / 30.0;
     for t in &medie[30..] {
-        m += (t - m) / 30.0;
+        m += (t - m) / 20.0;
     }
     Ok(round0((m + 2.0).max(8.0)))
 }
