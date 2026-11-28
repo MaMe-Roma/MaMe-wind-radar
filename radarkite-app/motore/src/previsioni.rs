@@ -400,14 +400,13 @@ pub fn url_acqua(spot: &[&Spot]) -> String {
     format!("https://marine-api.open-meteo.com/v1/marine?latitude={}&longitude={}&hourly=sea_surface_temperature,wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,wind_wave_height,wind_wave_period&timezone=Europe%2FRome&forecast_days=9", lat.join(","), lon.join(","))
 }
 
-/// Lago: temperatura dell'aria degli ultimi 92 giorni, per stimare l'acqua.
+/// Lago: temperatura dell'aria delle ultime 6 settimane, per stimare l'acqua.
 pub fn url_aria_lago(s: &Spot) -> String {
-    format!("https://api.open-meteo.com/v1/forecast?latitude={:.3}&longitude={:.3}&hourly=temperature_2m&past_days=92&forecast_days=1&timezone=Europe%2FRome", s.lat, s.lon)
+    format!("https://api.open-meteo.com/v1/forecast?latitude={:.3}&longitude={:.3}&hourly=temperature_2m&past_days=45&forecast_days=1&timezone=Europe%2FRome", s.lat, s.lon)
 }
 
-/// Stima dell'acqua del lago in superficie (non c'e' una misura pubblica): un lago profondo come Bracciano
-/// segue l'aria con circa tre settimane di ritardo (massimo ad agosto, minimo a febbraio). Media mobile esponenziale
-/// di 20 giorni delle medie giornaliere dell'aria, piu' 2 gradi, mai sotto 8. Errore tipico 1-2 gradi: nella pagina e' una stima.
+/// Stima dell'acqua del lago in superficie (non c'e' una misura pubblica): il lago segue l'aria con ritardo,
+/// quindi media dell'aria delle ultime 6 settimane, mai sotto 8 gradi. Errore tipico 1-2 gradi: nella pagina e' una stima.
 pub fn stima_acqua_lago(testo: &str) -> Result<f64, String> {
     let j: Value = serde_json::from_str(testo.trim_start_matches('\u{feff}')).map_err(|e| format!("risposta non valida: {e}"))?;
     let h = j.get("hourly").ok_or("manca hourly")?;
@@ -426,14 +425,10 @@ pub fn stima_acqua_lago(testo: &str) -> Result<f64, String> {
         }
     }
     let medie: Vec<f64> = giorni.iter().filter(|x| x.2 >= 20).map(|x| x.1 / x.2 as f64).collect();
-    if medie.len() < 45 {
+    if medie.len() < 30 {
         return Err(format!("solo {} giorni di temperature", medie.len()));
     }
-    let mut m = medie[..30].iter().sum::<f64>() / 30.0;
-    for t in &medie[30..] {
-        m += (t - m) / 20.0;
-    }
-    Ok(round0((m + 2.0).max(8.0)))
+    Ok(round0((medie.iter().sum::<f64>() / medie.len() as f64).max(8.0)))
 }
 
 #[derive(Clone, Debug)]
@@ -583,8 +578,8 @@ mod prove_lago {
 
     fn risposta(aria: impl Fn(usize) -> f64) -> String {
         let (mut t, mut v) = (Vec::new(), Vec::new());
-        for g in 0..93 {
-            let d = chrono::NaiveDate::from_ymd_opt(2026, 8, 28).unwrap() + chrono::Duration::days(g as i64);
+        for g in 0..46 {
+            let d = chrono::NaiveDate::from_ymd_opt(2026, 10, 14).unwrap() + chrono::Duration::days(g as i64);
             for h in 0..24 {
                 t.push(format!("\"{}T{:02}:00\"", d, h));
                 v.push(format!("{:.1}", aria(g)));
@@ -595,14 +590,13 @@ mod prove_lago {
 
     #[test]
     fn aria_costante() {
-        assert_eq!(stima_acqua_lago(&risposta(|_| 12.0)).unwrap(), 14.0);
+        assert_eq!(stima_acqua_lago(&risposta(|_| 12.0)).unwrap(), 12.0);
         assert_eq!(stima_acqua_lago(&risposta(|_| 2.0)).unwrap(), 8.0);
     }
 
     #[test]
     fn fine_novembre() {
-        // da 22 gradi a fine agosto a 10 a fine novembre
-        let a = stima_acqua_lago(&risposta(|g| 22.0 - 12.0 * g as f64 / 92.0)).unwrap();
-        assert!((13.0..=17.0).contains(&a), "{a}");
+        // da 17 gradi a meta' ottobre a 13 a fine novembre: media 15
+        assert_eq!(stima_acqua_lago(&risposta(|g| 17.0 - 4.0 * g as f64 / 45.0)).unwrap(), 15.0);
     }
 }
