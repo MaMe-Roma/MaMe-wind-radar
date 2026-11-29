@@ -297,6 +297,8 @@ body.pdf .grid{grid-template-columns:1fr}body.pdf .cal{grid-template-columns:rep
 <script>
 var D = /*DATI*/null;
 (function () {
+  // Sigle degli spicchi della rosa (4.2): qui in cima perche' classe() le usa gia' per disegnare la mappa.
+  var ROSA_N = { 8: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], 16: ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'] };
   var NS = 'http://www.w3.org/2000/svg';
   var M = { lon0: 11.45, lat1: 42.42, k: 315.7279, c: 0.745243 }, MW = 553, MH = 417;
   var MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
@@ -949,13 +951,12 @@ var D = /*DATI*/null;
       var v = h('div', 'dv'); v.append(h('span', 'big2', n(st.wind)), h('span', 'u', 'kts'));
       if (st.gust != null) v.append(h('span', 'g', n(st.gust) + ' kts'));
       t.append(v, h('div', 'small vecchi', st.dir + ' ' + Math.round(st.deg) + '° · lettura delle ' + st.ora + ' · ' + st.stato));
-      if (spot && st.stato === 'aggiornata' && st.wind >= D.soglia && classe(spot, st.deg) !== 'terra') t.classList.add('on');
+      if (spot && st.stato === 'aggiornata' && st.wind >= (spot.sogliaSpot != null ? spot.sogliaSpot : D.soglia) && classe(spot, st.deg) !== 'terra') t.classList.add('on');
       box.append(t);
     });
   })();
 
   // ---- Rosa dei venti per spot (4.2): piccola nella scheda dello spot, grande nel pannello sopra la cartina ----
-  var ROSA_N = { 8: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], 16: ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'] };
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // Spicchi accesi: quelli della regola salvata, altrimenti quelli della regola di Radar kite (tutto tranne il vento da terra).
   function rosaDi(s) {
