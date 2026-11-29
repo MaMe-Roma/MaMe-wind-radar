@@ -116,7 +116,7 @@ pub fn stazioni_attive() -> &'static [Stazione] {
 }
 
 /// Centro della rosa dei venti sulla linea di costa (4.2): dalla cartina OpenStreetMap, andando dallo spot verso il mare
-/// nella direzione di mezzo tra quelle buone. Senza valore (Vigna di Valle e spot nuovi) si usa la posizione dello spot.
+/// nella direzione di mezzo tra quelle buone (Vigna di Valle: la riva del lago). Senza valore (spot nuovi) si usa la posizione dello spot.
 pub fn costa(id: &str) -> Option<(f64, f64)> {
     match id {
         "sag" => Some((42.17524, 11.73561)),
@@ -127,6 +127,7 @@ pub fn costa(id: &str) -> Option<(f64, f64)> {
         "anzio" => Some((41.45018, 12.63584)),
         "latina" => Some((41.40375, 12.87497)),
         "fondi" => Some((41.29467, 13.31377)),
+        "vigna" => Some((42.08413, 12.22257)),
         _ => None,
     }
 }

@@ -1013,7 +1013,7 @@ var D = /*DATI*/null;
     var oreOpt = ''; for (var i = 1; i <= 4; i++) oreOpt += '<option value="' + i + '">' + i + (i === 1 ? ' ora' : ' ore') + '</option>';
     pan.innerHTML = '<div class="rphd"><b>Direzioni buone · ' + esc(s.nome) + '</b><button type="button" class="rpx" aria-label="Chiudi">×</button></div>' +
       '<div class="rpbd"><div class="rpmap"><div class="rptiles"></div><div class="rprosa"></div><div class="rppin" hidden title="Trascinami dove entri in acqua"></div>' +
-      '<a class="rpcred" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a><div class="rpnomap" hidden>Cartina non disponibile (serve internet): la rosa funziona lo stesso</div></div>' +
+      '<a class="rpcred" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a><div class="rpnomap" hidden>Cartina non disponibile: la rosa funziona lo stesso</div></div>' +
       '<div class="rpside"><div class="rpseg" role="group" aria-label="Numero di spicchi"><button type="button" data-m="8">8 direzioni</button><button type="button" data-m="16">16 direzioni</button></div>' +
       '<div><div class="rplab">Vento da qui = può essere firing</div><div class="rpchips"></div></div>' +
       '<div class="rpsep"><div class="rplab">Vento minimo</div><div class="rprow"><button type="button" class="rbtn" data-k="-1" aria-label="Meno">−</button><b class="rpk"></b><button type="button" class="rbtn" data-k="1" aria-label="Più">+</button></div></div>' +
@@ -1033,6 +1033,13 @@ var D = /*DATI*/null;
     }
     function cartina() {
       W = mapEl.clientWidth; HH = mapEl.clientHeight; P0 = px(st.c); tiles.innerHTML = '';
+      // Cartina dentro l'app (1152x896 allo zoom 17, centrata sulla costa); per gli spot nuovi si scarica da OpenStreetMap.
+      if (s.cartina && s.costa) {
+        var pc = px(s.costa), ic = new Image(); ic.alt = ''; ic.draggable = false;
+        ic.style.cssText = 'left:' + Math.round((pc[0] - 576 - P0[0]) * K + W / 2) + 'px;top:' + Math.round((pc[1] - 448 - P0[1]) * K + HH / 2) + 'px;width:' + Math.round(1152 * K) + 'px;height:' + Math.round(896 * K) + 'px';
+        ic.onerror = function () { q('.rpnomap').hidden = false; };
+        ic.src = s.cartina; tiles.append(ic); posiziona(); return;
+      }
       var x0 = Math.floor((P0[0] - W / 2 / K) / 256), x1 = Math.floor((P0[0] + W / 2 / K) / 256), y0 = Math.floor((P0[1] - HH / 2 / K) / 256), y1 = Math.floor((P0[1] + HH / 2 / K) / 256), errori = 0;
       for (var tx = x0; tx <= x1; tx++) for (var ty = y0; ty <= y1; ty++) {
         var im = new Image(); im.alt = ''; im.draggable = false;

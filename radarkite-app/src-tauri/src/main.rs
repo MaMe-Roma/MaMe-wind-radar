@@ -76,7 +76,7 @@ fn servi(cartella: &Path, percorso: &str) -> Response<Vec<u8>> {
     if nome.contains("..") || nome.contains('/') || nome.contains('\\') {
         return risposta(404, "text/plain", b"non trovato".to_vec());
     }
-    let tipo = if nome.ends_with(".js") { "text/javascript; charset=utf-8" } else if nome.ends_with(".pdf") { "application/pdf" } else { "text/html; charset=utf-8" };
+    let tipo = if nome.ends_with(".js") { "text/javascript; charset=utf-8" } else if nome.ends_with(".pdf") { "application/pdf" } else if nome.ends_with(".jpg") { "image/jpeg" } else { "text/html; charset=utf-8" };
     match std::fs::read(cartella.join(nome)) {
         Ok(b) => risposta(200, tipo, b),
         Err(_) if nome == "report.html" => risposta(200, tipo, ATTESA.as_bytes().to_vec()),

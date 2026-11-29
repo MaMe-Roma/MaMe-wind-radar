@@ -2,6 +2,7 @@
 //! Fase 1 del piano: regole, download in parallelo con cache, Windguru e firing, Open-Meteo, mare, oggetto D.
 //! Stazioni, impostazioni e tempi di viaggio arrivano nella fase 2; storico, diario, PDF e giro ogni ora nella fase 3.
 
+pub mod cartine;
 pub mod copia;
 pub mod personali;
 pub mod pianifica;
@@ -125,6 +126,9 @@ pub fn esegui(o: &Opzioni) -> Result<Esito, String> {
     solo_spot_34(o.solo_cache);
     // Regole personali per spot (4.2); nel confronto con la 3.4 valgono quelle di Radar kite.
     personali::carica(if o.solo_cache { None } else { Some(&o.cartella) });
+    if !o.solo_cache {
+        cartine::scrivi(&o.cartella);
+    }
     log.scrivi(&format!("Radar kite {VERSIONE} ({DATA_VERSIONE}) di {AUTORE} - {}", adesso.format("%d/%m/%Y %H:%M")));
 
     let dir_calcoli = dir_dati.join("cache");
@@ -654,7 +658,7 @@ fn dati_pagina(spot_res: &[EsitoSpot], om: &HashMap<&str, Vec<RigaOm>>, acqua: &
             "wgSpot": r.wg.as_ref().map(|w| w.spot.clone()).unwrap_or_default(), "init": r.wg.as_ref().map(|w| w.init.clone()).unwrap_or_default(),
             "adesso": adesso_v, "giorni": tessere, "aggiornato": ora_txt,
             "costa": regole::costa(s.id).map(|(a, b)| json!([a, b])).unwrap_or_else(|| json!([s.lat, s.lon])),
-            "regola": personali::di(s.id).map(|r| r.json()).unwrap_or(Value::Null), "sogliaSpot": num(personali::soglia(s)), "oreSpot": personali::ore_min(s)
+            "regola": personali::di(s.id).map(|r| r.json()).unwrap_or(Value::Null), "sogliaSpot": num(personali::soglia(s)), "oreSpot": personali::ore_min(s), "cartina": cartine::file(s.id)
         }));
     }
     let dati_stazioni: Vec<Value> = stazioni_attive().iter().map(|st| {
