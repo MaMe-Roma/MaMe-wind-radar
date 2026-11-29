@@ -6,7 +6,8 @@ use chrono::{Datelike, Duration, Local, NaiveDate, NaiveDateTime, TimeZone, Time
 use regex::Regex;
 use serde_json::Value;
 
-use crate::regole::{Spot, Vicino, GG, ORE_MIN, PUNTI, SOGLIA, VIAGGIO_ORE};
+use crate::personali::{ore_min, soglia};
+use crate::regole::{Spot, Vicino, GG, PUNTI, VIAGGIO_ORE};
 
 pub fn round0(x: f64) -> f64 {
     x.round_ties_even()
@@ -88,6 +89,10 @@ pub fn comp(deg: f64) -> &'static str {
 }
 
 pub fn classe(s: &Spot, deg: f64) -> &'static str {
+    // 4.2: con una regola personale gli spicchi accesi sono "ok", quelli spenti come "terra" (mai firing).
+    if let Some(r) = crate::personali::di(s.id) {
+        return if r.buona(deg) { "ok" } else { "terra" };
+    }
     if deg >= s.ok[0] && deg <= s.ok[1] {
         return "ok";
     }
@@ -261,7 +266,7 @@ pub fn giorni(s: &Spot, righe: &[RigaWg], adesso: NaiveDateTime) -> Vec<Giorno> 
         let mut run: Vec<&RigaWg> = Vec::new();
         for r in utili.iter().map(Some).chain(std::iter::once(None)) {
             if let Some(r) = r {
-                if r.wind >= SOGLIA && classe(s, r.deg) != "terra" {
+                if r.wind >= soglia(s) && classe(s, r.deg) != "terra" {
                     run.push(r);
                     continue;
                 }
@@ -269,7 +274,7 @@ pub fn giorni(s: &Spot, righe: &[RigaWg], adesso: NaiveDateTime) -> Vec<Giorno> 
             if !run.is_empty() {
                 let durata = durata_di(&run);
                 let dm = migliore.as_ref().map(|m| durata_di(m)).unwrap_or(-1);
-                if durata >= ORE_MIN && durata > dm {
+                if durata >= ore_min(s) && durata > dm {
                     migliore = Some(run.clone());
                 }
             }
@@ -355,14 +360,14 @@ pub fn finestra(s: &Spot, righe: &[OraVento], inizio: i64, fine: i64) -> Option<
     let mut run: Vec<&OraVento> = Vec::new();
     let dur = |r: &[&OraVento]| r[r.len() - 1].hour - r[0].hour + 1;
     for r in ord.iter().map(Some).chain(std::iter::once(None)) {
-        let ok = matches!(r, Some(x) if x.wind.unwrap() >= SOGLIA && classe(s, x.deg.unwrap()) != "terra");
+        let ok = matches!(r, Some(x) if x.wind.unwrap() >= soglia(s) && classe(s, x.deg.unwrap()) != "terra");
         if ok && (run.is_empty() || r.unwrap().hour == run[run.len() - 1].hour + 1) {
             run.push(r.unwrap());
             continue;
         }
         if !run.is_empty() {
             let d = dur(&run);
-            if d >= ORE_MIN && migliore.as_ref().map_or(true, |m| d > dur(m)) {
+            if d >= ore_min(s) && migliore.as_ref().map_or(true, |m| d > dur(m)) {
                 migliore = Some(run.clone());
             }
         }

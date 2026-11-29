@@ -9,7 +9,8 @@ use chrono::{Datelike, Duration, NaiveDate, NaiveDateTime, Timelike};
 use serde_json::{json, Value};
 
 use crate::previsioni::{classe, comp, fascia, finestra, ordina_ps, round_n, OraVento, RigaOm, RigaWg};
-use crate::regole::{Spot, SOGLIA, spot, stazioni_attive};
+use crate::personali::soglia;
+use crate::regole::{Spot, spot, stazioni_attive};
 use crate::stazioni::Lettura;
 use crate::{num, num_o};
 
@@ -255,7 +256,7 @@ pub fn passati(dir_dati: &Path, adesso: NaiveDateTime) -> Vec<Value> {
                 ordina_ps(&mut ord, |a, b| b.wind.total_cmp(&a.wind));
                 let top = ord[0];
                 per_spot.push(json!({ "id": s.id, "breve": s.breve, "letture": lett.len(), "max": num(top.wind), "gust": num_o(top.gust), "dir": comp(top.deg), "ora": top.ora,
-                    "buono": top.wind >= SOGLIA && classe(s, top.deg) != "terra", "oltre": buone.iter().filter(|x| x.wind >= SOGLIA).count() }));
+                    "buono": top.wind >= soglia(s) && classe(s, top.deg) != "terra", "oltre": buone.iter().filter(|x| x.wind >= soglia(s)).count() }));
             }
             let vuoto_p = Vec::new();
             let pv = idx_p.get(&format!("{chiave}|{}", s.id)).unwrap_or(&vuoto_p);

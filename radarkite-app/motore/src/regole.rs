@@ -115,6 +115,22 @@ pub fn stazioni_attive() -> &'static [Stazione] {
     if SOLO_34.load(std::sync::atomic::Ordering::Relaxed) { &STAZIONI[..STAZIONI_34] } else { STAZIONI }
 }
 
+/// Centro della rosa dei venti sulla linea di costa (4.2): dalla cartina OpenStreetMap, andando dallo spot verso il mare
+/// nella direzione di mezzo tra quelle buone. Senza valore (Vigna di Valle e spot nuovi) si usa la posizione dello spot.
+pub fn costa(id: &str) -> Option<(f64, f64)> {
+    match id {
+        "sag" => Some((42.17524, 11.73561)),
+        "msn" => Some((41.92539, 12.12628)),
+        "fregene" => Some((41.86846, 12.18100)),
+        "ostia" => Some((41.68123, 12.37911)),
+        "torva" => Some((41.64335, 12.43389)),
+        "anzio" => Some((41.45018, 12.63584)),
+        "latina" => Some((41.40375, 12.87497)),
+        "fondi" => Some((41.29467, 13.31377)),
+        _ => None,
+    }
+}
+
 pub fn solo_spot_34(si: bool) {
     SOLO_34.store(si, std::sync::atomic::Ordering::Relaxed);
 }

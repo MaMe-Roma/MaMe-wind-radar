@@ -3,6 +3,7 @@
 //! Stazioni, impostazioni e tempi di viaggio arrivano nella fase 2; storico, diario, PDF e giro ogni ora nella fase 3.
 
 pub mod copia;
+pub mod personali;
 pub mod pianifica;
 pub mod previsioni;
 pub mod regole;
@@ -122,6 +123,8 @@ pub fn esegui(o: &Opzioni) -> Result<Esito, String> {
     let dir_cache = o.cache.clone().unwrap_or_else(|| dir_dati.join("cache"));
     // Solo cache = confronto con la 3.4: solo i suoi 8 spot, cosi' gli indirizzi delle richieste restano uguali.
     solo_spot_34(o.solo_cache);
+    // Regole personali per spot (4.2); nel confronto con la 3.4 valgono quelle di Radar kite.
+    personali::carica(if o.solo_cache { None } else { Some(&o.cartella) });
     log.scrivi(&format!("Radar kite {VERSIONE} ({DATA_VERSIONE}) di {AUTORE} - {}", adesso.format("%d/%m/%Y %H:%M")));
 
     let dir_calcoli = dir_dati.join("cache");
@@ -134,12 +137,22 @@ pub fn esegui(o: &Opzioni) -> Result<Esito, String> {
             Err(e) => log.scrivi(&format!("Uscita non salvata: {e}")),
         }
     }
+    // Rosa dei venti: Salva del pannello di uno spot (poi si aggiorna solo quello spot).
+    if link.starts_with("radarkite://regola") {
+        let qr = viaggi::parametri(&link);
+        if spot().iter().any(|s| qr.get("id").map(|x| x.as_str()) == Some(s.id)) {
+            match personali::salva(&o.cartella, &qr) {
+                Ok(x) => log.scrivi(&format!("Regola salvata: {x}")),
+                Err(e) => log.scrivi(&format!("Regola non salvata: {e}")),
+            }
+        }
+    }
     let forza_storico = link.starts_with("radarkite://storico");
     // Aggiornamento di un solo spot o di una sola stazione (pulsanti nella pagina).
     let mut solo = String::new();
     let q = viaggi::parametri(&link);
     let id = q.get("id").cloned().unwrap_or_default();
-    if link.starts_with("radarkite://spot") && spot().iter().any(|s| s.id == id) {
+    if (link.starts_with("radarkite://spot") || link.starts_with("radarkite://regola")) && spot().iter().any(|s| s.id == id) {
         solo = format!("spot:{id}");
     }
     if link.starts_with("radarkite://stazione") && stazioni_attive().iter().any(|s| s.id == id) {
@@ -487,13 +500,14 @@ fn giorni_passati(dir_dati: &Path, dir_calcoli: &Path, adesso: NaiveDateTime, fo
     let oggi = adesso.format("%Y-%m-%d").to_string();
     let firma = std::fs::metadata(dir_dati.join("diario.csv")).and_then(|m| m.modified()).map(|t| format!("{:?}", t)).unwrap_or_default();
     let calc: Value = if forza { Value::Null } else { std::fs::read_to_string(&file_calc).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(Value::Null) };
-    let usa_passati = calc["giorno"] == json!(oggi) && calc["versione"] == json!(VERSIONE_CALCOLI);
+    let firma_regole = personali::firma();
+    let usa_passati = calc["giorno"] == json!(oggi) && calc["versione"] == json!(VERSIONE_CALCOLI) && calc["firmaRegole"].as_str().unwrap_or("") == firma_regole;
     let usa_diario = usa_passati && calc["firmaDiario"] == json!(firma);
     let (passati, calcolati) = if usa_passati { (calc["passati"].clone(), calc["calcolati"].as_str().unwrap_or("").to_string()) }
         else { (Value::Array(storico::passati(dir_dati, adesso)), adesso.format("%Y-%m-%dT%H:%M:%S").to_string()) };
     let diario = if usa_diario { calc["diario"].clone() } else { Value::Array(storico::diario(dir_dati)) };
     if (!usa_passati || !usa_diario) && fase == 2 {
-        let _ = std::fs::write(&file_calc, serde_json::to_string(&json!({ "giorno": oggi, "versione": VERSIONE_CALCOLI, "firmaDiario": firma, "calcolati": calcolati, "passati": passati, "diario": diario })).unwrap_or_default());
+        let _ = std::fs::write(&file_calc, serde_json::to_string(&json!({ "giorno": oggi, "versione": VERSIONE_CALCOLI, "firmaDiario": firma, "firmaRegole": firma_regole, "calcolati": calcolati, "passati": passati, "diario": diario })).unwrap_or_default());
     }
     (passati, calcolati, diario)
 }
@@ -638,7 +652,9 @@ fn dati_pagina(spot_res: &[EsitoSpot], om: &HashMap<&str, Vec<RigaOm>>, acqua: &
             "mappa": s.mappa.unwrap_or(s.breve), "lon": s.lon, "lat": s.lat, "lab": [s.lab.0, s.lab.1, s.lab.2], "wg": s.wg, "webcam": s.webcam, "surf": s.surf,
             "ok": [num(s.ok[0]), num(s.ok[1])], "terra": [num(s.terra[0]), num(s.terra[1])], "stazioni": staz, "errore": r.errore,
             "wgSpot": r.wg.as_ref().map(|w| w.spot.clone()).unwrap_or_default(), "init": r.wg.as_ref().map(|w| w.init.clone()).unwrap_or_default(),
-            "adesso": adesso_v, "giorni": tessere, "aggiornato": ora_txt
+            "adesso": adesso_v, "giorni": tessere, "aggiornato": ora_txt,
+            "costa": regole::costa(s.id).map(|(a, b)| json!([a, b])).unwrap_or_else(|| json!([s.lat, s.lon])),
+            "regola": personali::di(s.id).map(|r| r.json()).unwrap_or(Value::Null), "sogliaSpot": num(personali::soglia(s)), "oreSpot": personali::ore_min(s)
         }));
     }
     let dati_stazioni: Vec<Value> = stazioni_attive().iter().map(|st| {

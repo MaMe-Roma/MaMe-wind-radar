@@ -217,6 +217,37 @@ table.tab th{font-weight:600;color:var(--muted);font-size:12px}
 body.pdf .agg,body.pdf #barra,body.pdf #copiatel,body.pdf .pform,body.pdf .barra button,body.pdf .barra select,body.pdf .diario form,body.pdf .legend span:last-child{display:none}
 body.pdf .grid{grid-template-columns:1fr}body.pdf .cal{grid-template-columns:repeat(7,minmax(0,1fr));min-width:0;gap:5px}body.pdf .cg{padding:7px 6px;font-size:12px}body.pdf .cgv{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:3px}body.pdf .cgv b{font-size:14px}body.pdf .cgspot{font-size:12.5px}body.pdf .cgn{font-size:17px}body.pdf .calwrap,body.pdf .scroll{overflow:visible}body.pdf .days{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.cg,.d,.spot,.sta,.conf{break-inside:avoid}}
+.minirosa{border:0;background:none;padding:0;margin:0 0 0 8px;vertical-align:-9px;cursor:pointer;line-height:0;display:inline-block}
+.minirosa:focus-visible{outline:2px solid #0e8f9c;outline-offset:2px;border-radius:50%}
+.rosavelo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
+.rosapan{background:var(--panel);color:var(--fg);border-radius:14px;width:min(1000px,100%);max-height:96vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.rphd{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:17px}
+.rpx{border:0;background:none;font-size:26px;color:var(--muted);cursor:pointer;line-height:1}
+.rpbd{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,1fr)}
+.rpmap{position:relative;height:min(480px,62vh);overflow:hidden;background:#aad3df;touch-action:none}
+.rptiles{position:absolute;inset:0;filter:saturate(.6) brightness(1.04)}
+.rptiles img{position:absolute;max-width:none;user-select:none}
+.rprosa{position:absolute;width:320px;height:320px;transform:translate(-50%,-50%);pointer-events:none}
+.rprosa .sec{pointer-events:auto;cursor:pointer;outline:none}
+.rprosa .sec:focus-visible path{stroke:#0b5f68}
+.rosapan.sposta .rprosa .sec{pointer-events:none}
+.rppin{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#0e8f9c;border:3px solid #fff;box-shadow:0 0 0 1px #0b5f68;cursor:grab;touch-action:none}
+.rpcred{position:absolute;right:4px;bottom:3px;font-size:11px;background:rgba(255,255,255,.85);color:#333;padding:0 4px;border-radius:3px;text-decoration:none}
+.rpnomap{position:absolute;left:8px;top:8px;font-size:12px;background:rgba(255,255,255,.92);color:#333;padding:2px 6px;border-radius:4px}
+.rpside{padding:14px 16px;display:flex;flex-direction:column;gap:12px;border-left:1px solid var(--line)}
+.rplab{font-size:12px;color:var(--muted);margin-bottom:4px}
+.rpseg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.rpseg button{flex:1;border:0;background:transparent;color:var(--fg);font:inherit;font-size:13px;height:32px;cursor:pointer}
+.rpseg button.on{background:#0e8f9c;color:#fff}
+.rpchip{display:inline-block;background:#0e8f9c;color:#fff;border-radius:999px;font-size:12px;padding:2px 9px;margin:0 4px 4px 0}
+.rprow{display:flex;align-items:center;gap:10px}.rpk{min-width:60px;text-align:center}
+.rpsep{border-top:1px solid var(--line);padding-top:10px}
+.rpo{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:inherit;width:100%}
+.rpfine{margin-top:auto}.rpfine .rbtn{flex:1}
+.rpsal{background:#0e8f9c!important;color:#fff!important;border-color:#0e8f9c!important}
+.rprip{color:#0e8f9c;font-size:13px}
+@media(max-width:720px){.rpbd{grid-template-columns:1fr}.rpside{border-left:0;border-top:1px solid var(--line)}.rprosa{width:280px;height:280px}}
+@media print{.rosavelo{display:none}}
 </style>
 </head>
 <body>
@@ -246,7 +277,7 @@ body.pdf .grid{grid-template-columns:1fr}body.pdf .cal{grid-template-columns:rep
         <text class="seaname" x="183" y="99" text-anchor="middle" font-size="8">Bracciano</text>
         <g id="spots"></g>
       </svg>
-      <div class="small" style="padding:4px 4px 0">La freccia punta sullo spot dalla direzione da cui arriva il vento: verde da 15 kts in su da una direzione buona, rossa se viene da terra, tratteggiata se è la previsione dell'ora (stazione non aggiornata). Sotto il nome dello spot, in nodi (kts), il vento medio e in rosso la raffica. Costa © OpenStreetMap contributors.</div>
+      <div class="small" style="padding:4px 4px 0">La freccia punta sullo spot dalla direzione da cui arriva il vento: verde da 15 kts in su da una direzione buona, rossa se viene da terra o da uno spicchio spento della tua rosa, tratteggiata se è la previsione dell'ora (stazione non aggiornata). Sotto il nome dello spot, in nodi (kts), il vento medio e in rosso la raffica. Costa © OpenStreetMap contributors.</div>
     </div>
     <div class="stlist" id="stazioni"></div>
   </div>
@@ -276,6 +307,8 @@ var D = /*DATI*/null;
   });
   function P(lon, lat) { return [(lon - M.lon0) * M.c * M.k, (M.lat1 - lat) * M.k]; }
   function classe(s, deg) {
+    // 4.2: con la rosa salvata gli spicchi spenti valgono come vento da terra (mai firing).
+    if (s.regola) { var ns = s.regola.settori, w = 360 / ns, d = ((deg % 360) + 360) % 360; return s.regola.dir.indexOf(ROSA_N[ns][Math.floor((d + w / 2) / w) % ns]) >= 0 ? 'ok' : 'terra'; }
     if (deg >= s.ok[0] && deg <= s.ok[1]) return 'ok';
     if (deg >= s.terra[0] || deg <= s.terra[1]) return 'terra';
     return 'side';
@@ -746,7 +779,7 @@ var D = /*DATI*/null;
   })();
   var avvisiSub = (!D.aggiornando && D.omErrore ? ' · ⚠ Open-Meteo non disponibile (meteo e secondo modello)' : '') + (!D.aggiornando && D.mareErrore ? ' · ⚠ dati del mare non disponibili' : '');
   document.getElementById('sub').textContent = 'Aggiornato ' + GG[creato.getDay()] + ' ' + creato.getDate() + ' ' + MESI[creato.getMonth()] + ' alle ' + hhmm(creato) +
-    ' · firing = almeno ' + D.soglia + ' kts per ' + D.oreMin + ' ore di fila da una direzione buona, nella fascia oraria utile · oggi tramonto ' + hhmm(soleUTC(41.7187, 12.3024, creato, false)) + '.' + avvisiSub;
+    ' · firing = almeno ' + D.soglia + ' kts per ' + D.oreMin + ' ore di fila da una direzione buona, nella fascia oraria utile' + (D.spot.some(function (x) { return x.regola; }) ? ' (o con le regole della tua rosa, dove le hai salvate)' : '') + ' · oggi tramonto ' + hhmm(soleUTC(41.7187, 12.3024, creato, false)) + '.' + avvisiSub;
 
   // ---- Calendario ----
   (function () {
@@ -917,6 +950,151 @@ var D = /*DATI*/null;
     });
   })();
 
+  // ---- Rosa dei venti per spot (4.2): piccola nella scheda dello spot, grande nel pannello sopra la cartina ----
+  var ROSA_N = { 8: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], 16: ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'] };
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // Spicchi accesi: quelli della regola salvata, altrimenti quelli della regola di Radar kite (tutto tranne il vento da terra).
+  function rosaDi(s) {
+    if (s.regola) return { settori: s.regola.settori, sel: ROSA_N[s.regola.settori].map(function (x) { return s.regola.dir.indexOf(x) >= 0; }) };
+    return { settori: 8, sel: ROSA_N[8].map(function (x, k) { return classe(s, k * 45) !== 'terra'; }) };
+  }
+  function rosaPt(b, r) { var t = b * Math.PI / 180; return (200 + r * Math.sin(t)).toFixed(1) + ' ' + (200 - r * Math.cos(t)).toFixed(1); }
+  function rosaSpicchio(a, H, r, R, d) {
+    var o = Math.asin(d / R) * 180 / Math.PI, i = Math.asin(d / r) * 180 / Math.PI;
+    return 'M' + rosaPt(a - H + o, R) + 'A' + R + ' ' + R + ' 0 0 1 ' + rosaPt(a + H - o, R) + 'L' + rosaPt(a + H - i, r) + 'A' + r + ' ' + r + ' 0 0 0 ' + rosaPt(a - H + i, r) + 'Z';
+  }
+  // ro = { settori, sel }; grande = con le sigle e il nome al centro; ad = vento adesso (arco rosso dal lato da cui arriva).
+  function rosaSvg(ro, grande, ad, nome) {
+    var ns = ro.settori, nm = ROSA_N[ns], H = 180 / ns, sp = grande ? (ns === 8 ? 6.5 : 5.5) : 14, s = '';
+    nm.forEach(function (x, k) {
+      var on = ro.sel[k], c = on ? '#0fa3b1' : (grande ? '#f3f6f7' : '#c9d3d8');
+      s += '<g class="sec" data-k="' + k + '"' + (grande ? ' tabindex="0" role="button" aria-pressed="' + on + '" aria-label="' + x + '"' : '') + '>' +
+        '<g opacity="' + (on ? (grande ? 0.62 : 0.9) : (grande ? 0.5 : 0.55)) + '"><path d="' + rosaSpicchio(k * 360 / ns, H, grande ? 58 : 70, grande ? 190 : 185, sp) +
+        '" fill="' + c + '" stroke="' + c + '" stroke-width="' + (grande ? 8 : 16) + '" stroke-linejoin="round"/></g>';
+      if (grande) {
+        var p = rosaPt(k * 360 / ns, 128).split(' ');
+        s += '<text x="' + p[0] + '" y="' + (+p[1] + (ns === 8 ? 6 : 4)) + '" text-anchor="middle" font-size="' + (ns === 8 ? 18 : 12) + '" font-weight="700" fill="' + (on ? '#fff' : '#2b3a42') +
+          '" stroke="' + (on ? '#0b6f79' : '#fff') + '" stroke-width="3" paint-order="stroke">' + x + '</text>';
+      }
+      s += '</g>';
+    });
+    if (ad && ad.deg != null) {
+      var rr = grande ? 204 : 214, w = grande ? 12 : 26, sa = grande ? 12 : 20;
+      s += '<path d="M' + rosaPt(ad.deg - sa, rr) + 'A' + rr + ' ' + rr + ' 0 0 1 ' + rosaPt(ad.deg + sa, rr) + '" fill="none" stroke="#e0393e" stroke-width="' + w + '" stroke-linecap="round"' +
+        (ad.fonte !== 'stazione' ? ' stroke-dasharray="' + (grande ? '10 8' : '20 30') + '"' : '') + '/>';
+      if (grande && ad.wind != null) {
+        var q = rosaPt(ad.deg, 234).split(' ');
+        s += '<text x="' + q[0] + '" y="' + (+q[1] + 5) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#e0393e" stroke="#fff" stroke-width="3" paint-order="stroke">' + n(ad.wind) + ' kts</text>';
+      }
+    }
+    if (grande) s += '<circle cx="200" cy="200" r="46" fill="#fff" stroke="#c9d3d8"/><circle cx="200" cy="186" r="6" fill="#0e8f9c"/>' +
+      '<text x="200" y="214" font-size="13" text-anchor="middle" fill="#1d2b33">' + esc(nome || '') + '</text>';
+    return s;
+  }
+  // Piccola rosa al posto della matita: si vede com'e' messo lo spot; clic = pannello grande.
+  function miniRosa(s) {
+    var ro = rosaDi(s), on = ROSA_N[ro.settori].filter(function (x, k) { return ro.sel[k]; });
+    var b = h(PDF ? 'span' : 'button', 'minirosa');
+    if (!PDF) b.type = 'button';
+    b.title = 'Direzioni buone' + (s.regola ? ' (tue)' : '') + ': ' + (on.length ? on.join(', ') : 'nessuna') + (s.adesso && s.adesso.dir ? ' · arco rosso: vento adesso da ' + s.adesso.dir : '') + (PDF ? '' : ' · clic per cambiarle');
+    b.setAttribute('aria-label', b.title);
+    b.innerHTML = '<svg viewBox="-30 -30 460 460" width="30" height="30" aria-hidden="true">' + rosaSvg(ro, false, s.adesso) + '</svg>';
+    if (!PDF) b.addEventListener('click', function () { apriRosa(s); });
+    return b;
+  }
+  // Pannello: cartina OpenStreetMap ferma (la scarica l'app per chi la usa) con la rosa grande centrata sulla costa.
+  function apriRosa(s) {
+    var ro0 = rosaDi(s), nome = s.mappa || s.breve, Z = 17, K = Math.pow(2, 16.25 - Z), TS = 256 * K;
+    var st = { settori: ro0.settori, sel: {}, k: s.sogliaSpot != null ? s.sogliaSpot : D.soglia, o: s.oreSpot != null ? s.oreSpot : D.oreMin,
+      c: ((s.regola && s.regola.centro) || s.costa || [s.lat, s.lon]).slice(), sposta: false };
+    st.sel[ro0.settori] = ro0.sel.slice();
+    var ve = h('div', 'rosavelo'), pan = h('div', 'rosapan');
+    pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-modal', 'true'); pan.setAttribute('aria-label', 'Direzioni buone di ' + s.nome);
+    var oreOpt = ''; for (var i = 1; i <= 4; i++) oreOpt += '<option value="' + i + '">' + i + (i === 1 ? ' ora' : ' ore') + '</option>';
+    pan.innerHTML = '<div class="rphd"><b>Direzioni buone · ' + esc(s.nome) + '</b><button type="button" class="rpx" aria-label="Chiudi">×</button></div>' +
+      '<div class="rpbd"><div class="rpmap"><div class="rptiles"></div><div class="rprosa"></div><div class="rppin" hidden title="Trascinami dove entri in acqua"></div>' +
+      '<a class="rpcred" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a><div class="rpnomap" hidden>Cartina non disponibile (serve internet): la rosa funziona lo stesso</div></div>' +
+      '<div class="rpside"><div class="rpseg" role="group" aria-label="Numero di spicchi"><button type="button" data-m="8">8 direzioni</button><button type="button" data-m="16">16 direzioni</button></div>' +
+      '<div><div class="rplab">Vento da qui = può essere firing</div><div class="rpchips"></div></div>' +
+      '<div class="rpsep"><div class="rplab">Vento minimo</div><div class="rprow"><button type="button" class="rbtn" data-k="-1" aria-label="Meno">−</button><b class="rpk"></b><button type="button" class="rbtn" data-k="1" aria-label="Più">+</button></div></div>' +
+      '<div><div class="rplab">Ore di fila</div><select class="rpo">' + oreOpt + '</select></div>' +
+      '<div class="rplab">Vento minimo e ore di fila valgono solo per ' + esc(nome) + '.</div>' +
+      '<div class="rpsep"><button type="button" class="rbtn rpsposta">Sposta il centro</button><div class="rplab rpc" style="margin-top:4px"></div></div>' +
+      (s.regola ? '<a href="#" class="rprip">Torna alla regola di Radar kite</a>' : '') +
+      '<div class="rprow rpfine"><button type="button" class="rbtn rpann">Annulla</button><button type="button" class="rbtn rpsal">Salva</button></div></div></div>';
+    ve.append(pan); document.body.append(ve);
+    function q(c) { return pan.querySelector(c); }
+    var mapEl = q('.rpmap'), tiles = q('.rptiles'), rosaEl = q('.rprosa'), pin = q('.rppin'), W = 0, HH = 0, P0 = [0, 0];
+    function px(c) { var nn = Math.pow(2, Z) * 256, la = c[0] * Math.PI / 180; return [(c[1] + 180) / 360 * nn, (1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * nn]; }
+    function ll(p) { var nn = Math.pow(2, Z) * 256; return [Math.atan(Math.sinh(Math.PI * (1 - 2 * p[1] / nn))) * 180 / Math.PI, p[0] / nn * 360 - 180]; }
+    function posiziona() {
+      var p = px(st.c), x = (p[0] - P0[0]) * K + W / 2, y = (p[1] - P0[1]) * K + HH / 2;
+      rosaEl.style.left = pin.style.left = x + 'px'; rosaEl.style.top = pin.style.top = y + 'px';
+    }
+    function cartina() {
+      W = mapEl.clientWidth; HH = mapEl.clientHeight; P0 = px(st.c); tiles.innerHTML = '';
+      var x0 = Math.floor((P0[0] - W / 2 / K) / 256), x1 = Math.floor((P0[0] + W / 2 / K) / 256), y0 = Math.floor((P0[1] - HH / 2 / K) / 256), y1 = Math.floor((P0[1] + HH / 2 / K) / 256), errori = 0;
+      for (var tx = x0; tx <= x1; tx++) for (var ty = y0; ty <= y1; ty++) {
+        var im = new Image(); im.alt = ''; im.draggable = false;
+        im.style.cssText = 'left:' + Math.floor((tx * 256 - P0[0]) * K + W / 2) + 'px;top:' + Math.floor((ty * 256 - P0[1]) * K + HH / 2) + 'px;width:' + Math.ceil(TS + 1) + 'px;height:' + Math.ceil(TS + 1) + 'px';
+        im.onerror = function () { if (++errori > 2) q('.rpnomap').hidden = false; };
+        im.src = 'https://tile.openstreetmap.org/' + Z + '/' + tx + '/' + ty + '.png';
+        tiles.append(im);
+      }
+      posiziona();
+    }
+    function accesi() { return ROSA_N[st.settori].filter(function (x, k) { return st.sel[st.settori][k]; }); }
+    function disegna() {
+      rosaEl.innerHTML = '<svg viewBox="0 0 400 400" width="100%" height="100%" style="overflow:visible">' + rosaSvg({ settori: st.settori, sel: st.sel[st.settori] }, true, s.adesso, nome) + '</svg>';
+      rosaEl.querySelectorAll('.sec').forEach(function (g) {
+        function tocca(e) { if (st.sposta) return; e.preventDefault(); var k = +g.getAttribute('data-k'); st.sel[st.settori][k] = !st.sel[st.settori][k]; disegna(); var f = rosaEl.querySelector('.sec[data-k="' + k + '"]'); if (f && e.type === 'keydown') f.focus(); }
+        g.addEventListener('click', tocca);
+        g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') tocca(e); });
+      });
+      var on = accesi();
+      q('.rpchips').innerHTML = on.length ? on.map(function (x) { return '<span class="rpchip">' + x + '</span>'; }).join('') : '<span style="font-size:12px;color:var(--bad)">Nessuna direzione: lo spot non sarà mai firing</span>';
+      q('.rpk').textContent = st.k + ' kts';
+      q('.rpo').value = String(st.o);
+      pan.querySelectorAll('.rpseg button').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-m') === st.settori); });
+      pan.classList.toggle('sposta', st.sposta); pin.hidden = !st.sposta;
+      q('.rpsposta').textContent = st.sposta ? 'Fatto' : 'Sposta il centro';
+      q('.rpc').textContent = (st.sposta ? 'Trascina il segnaposto dove entri in acqua · ' : 'Centro: ') + st.c[0].toFixed(5) + ', ' + st.c[1].toFixed(5);
+    }
+    pan.querySelectorAll('.rpseg button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = +b.getAttribute('data-m'), v = st.sel[st.settori];
+        if (m === st.settori) return;
+        st.sel[m] = m === 16 ? ROSA_N[16].map(function (x, k) { return k % 2 === 0 ? v[k / 2] : v[(k - 1) / 2] && v[((k + 1) / 2) % 8]; }) : ROSA_N[8].map(function (x, j) { return v[2 * j]; });
+        st.settori = m; disegna();
+      });
+    });
+    pan.querySelectorAll('[data-k]').forEach(function (b) { if (b.tagName === 'BUTTON') b.addEventListener('click', function () { st.k = Math.max(5, Math.min(40, st.k + +b.getAttribute('data-k'))); disegna(); }); });
+    q('.rpo').addEventListener('change', function () { st.o = +this.value; });
+    q('.rpsposta').addEventListener('click', function () { st.sposta = !st.sposta; disegna(); });
+    pin.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); pin.setPointerCapture(e.pointerId);
+      function muovi(ev) {
+        var r = mapEl.getBoundingClientRect(), x = Math.max(0, Math.min(W, ev.clientX - r.left)), y = Math.max(0, Math.min(HH, ev.clientY - r.top));
+        st.c = ll([P0[0] + (x - W / 2) / K, P0[1] + (y - HH / 2) / K]); posiziona(); q('.rpc').textContent = 'Trascina il segnaposto dove entri in acqua · ' + st.c[0].toFixed(5) + ', ' + st.c[1].toFixed(5);
+      }
+      function fine() { pin.removeEventListener('pointermove', muovi); pin.removeEventListener('pointerup', fine); }
+      pin.addEventListener('pointermove', muovi); pin.addEventListener('pointerup', fine);
+    });
+    function chiudi() { document.removeEventListener('keydown', tasti); ve.remove(); }
+    function tasti(e) { if (e.key === 'Escape') chiudi(); }
+    document.addEventListener('keydown', tasti);
+    ve.addEventListener('click', function (e) { if (e.target === ve) chiudi(); });
+    q('.rpx').addEventListener('click', chiudi);
+    q('.rpann').addEventListener('click', chiudi);
+    if (q('.rprip')) q('.rprip').addEventListener('click', function (e) { e.preventDefault(); chiudi(); lancia('radarkite://regola?id=' + encodeURIComponent(s.id) + '&reset=1', 'spot.' + s.id); });
+    q('.rpsal').addEventListener('click', function () {
+      var url = 'radarkite://regola?id=' + encodeURIComponent(s.id) + '&s=' + st.settori + '&d=' + accesi().join(',') + '&k=' + st.k + '&o=' + st.o + '&c=' + st.c[0].toFixed(5) + ',' + st.c[1].toFixed(5);
+      chiudi(); lancia(url, 'spot.' + s.id);
+    });
+    disegna(); cartina();
+    q('.rpx').focus();
+  }
+
   // ---- Spot ----
   (function () {
     var box = document.getElementById('spotlist');
@@ -924,7 +1102,7 @@ var D = /*DATI*/null;
     D.spot.forEach(function (s) {
       var sec = h('section', 'spot'); sec.id = 'spot-' + s.id;
       var head = h('div', 'shead');
-      var sx = h('div'); sx.append(h('span', 'sname', s.nome));
+      var sx = h('div'); sx.append(h('span', 'sname', s.nome), miniRosa(s));
       var a = s.adesso;
       if (a) {
         var ad = h('span', 'small', '  ·  adesso ' + n(a.wind) + ' kts');
