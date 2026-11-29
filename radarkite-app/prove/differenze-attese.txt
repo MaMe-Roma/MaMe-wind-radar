@@ -1,0 +1,3 @@
+# Differenze volute rispetto alla versione pubblicata: versione | motivo
+# Se la versione nuova e' qui, confronta_versioni.py elenca le differenze ma non da' errore.
+4.2.0 | regole di partenza nuove: le rose di Mattia a 16 spicchi al posto di ok/terra (possono cambiare firing, giorni buoni, spot vicini e laterali)

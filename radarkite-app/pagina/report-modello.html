@@ -784,7 +784,7 @@ var D = /*DATI*/null;
   })();
   var avvisiSub = (!D.aggiornando && D.omErrore ? ' · ⚠ Open-Meteo non disponibile (meteo e secondo modello)' : '') + (!D.aggiornando && D.mareErrore ? ' · ⚠ dati del mare non disponibili' : '');
   document.getElementById('sub').textContent = 'Aggiornato ' + GG[creato.getDay()] + ' ' + creato.getDate() + ' ' + MESI[creato.getMonth()] + ' alle ' + hhmm(creato) +
-    ' · firing = almeno ' + D.soglia + ' kts per ' + D.oreMin + ' ore di fila da una direzione buona, nella fascia oraria utile' + (D.spot.some(function (x) { return x.regola; }) ? ' (o con le regole della tua rosa, dove le hai salvate)' : '') + ' · oggi tramonto ' + hhmm(soleUTC(41.7187, 12.3024, creato, false)) + '.' + avvisiSub;
+    ' · firing = almeno ' + D.soglia + ' kts per ' + D.oreMin + ' ore di fila da una direzione buona, nella fascia oraria utile' + (D.spot.some(function (x) { return x.regolaTua; }) ? ' (o con le regole della tua rosa, dove le hai salvate)' : '') + ' · oggi tramonto ' + hhmm(soleUTC(41.7187, 12.3024, creato, false)) + '.' + avvisiSub;
 
   // ---- Calendario ----
   (function () {
@@ -1001,7 +1001,7 @@ var D = /*DATI*/null;
     var ro = rosaDi(s), on = ROSA_N[ro.settori].filter(function (x, k) { return ro.sel[k]; });
     var b = h(PDF ? 'span' : 'button', 'minirosa');
     if (!PDF) b.type = 'button';
-    b.title = 'Direzioni buone' + (s.regola ? ' (tue)' : '') + ': ' + (on.length ? on.join(', ') : 'nessuna') + (s.adesso && s.adesso.dir ? ' · arco rosso: vento adesso da ' + s.adesso.dir : '') + (PDF ? '' : ' · clic per cambiarle');
+    b.title = 'Direzioni buone' + (s.regolaTua ? ' (tue)' : '') + ': ' + (on.length ? on.join(', ') : 'nessuna') + (s.adesso && s.adesso.dir ? ' · arco rosso: vento adesso da ' + s.adesso.dir : '') + (PDF ? '' : ' · clic per cambiarle');
     b.setAttribute('aria-label', b.title);
     b.innerHTML = '<svg viewBox="-30 -30 460 460" width="30" height="30" aria-hidden="true">' + rosaSvg(ro, false, s.adesso) + '</svg>';
     if (!PDF) b.addEventListener('click', function () { apriRosa(s); });
@@ -1033,7 +1033,7 @@ var D = /*DATI*/null;
       '<div><div class="rplab">Ore di fila</div><select class="rpo">' + oreOpt + '</select></div>' +
       '<div class="rplab">Vento minimo e ore di fila valgono solo per ' + esc(nome) + '.</div>' +
       '<div class="rpsep"><button type="button" class="rbtn rpsposta">Sposta il centro</button><div class="rplab rpc" style="margin-top:4px"></div></div>' +
-      (s.regola ? '<a href="#" class="rprip">Torna alla regola di Radar kite</a>' : '') +
+      (s.regolaTua ? '<a href="#" class="rprip">Torna alla regola di Radar kite</a>' : '') +
       '<div class="rprow rpfine"><button type="button" class="rbtn rpann">Annulla</button><button type="button" class="rbtn rpsal">Salva</button></div></div></div>';
     ve.append(pan); document.body.append(ve);
     function q(c) { return pan.querySelector(c); }

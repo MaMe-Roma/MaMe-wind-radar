@@ -1,6 +1,8 @@
-# Radar kite 4.1.3
+# Radar kite 4.2.0
 
-Novità: nuovo spot Vigna di Valle sul lago di Bracciano, solo con tramontana e grecale, con la stazione Bracciano Lungolago e la temperatura dell'acqua stimata (4.1.3); sul Mac l'app non risulta più "danneggiata" (4.1.2); il PDF per il telefono si crea anche quando Edge o Chrome ci mettono qualche secondo (4.1.1).
+Novità della 4.2.0: **rosa dei venti per ogni spot**. Accanto al nome dello spot c'è una piccola rosa con le direzioni buone e un arco rosso dal lato da cui arriva adesso il vento della stazione: cliccala per scegliere tu le direzioni (8 o 16 spicchi), il vento minimo e le ore di fila, sulla cartina dello spot. Si parte dalle rose di MadHatterMatt. Cliccando uno spot sulla mappa si va alla sua scheda (anche nel PDF per il telefono).
+
+Versioni precedenti: nuovo spot Vigna di Valle sul lago di Bracciano (4.1.3); sul Mac l'app non risulta più "danneggiata" (4.1.2); il PDF per il telefono si crea anche quando Edge o Chrome ci mettono qualche secondo (4.1.1).
 
 Radar kite mostra il vento previsto (Windguru e un secondo modello) e quello delle stazioni sugli spot da kite del Lazio: giorni firing, meteo, onde, tempi di viaggio e un diario delle uscite.
 Autore MadHatterMatt · idee e suggerimenti: arch.mattia.merusi+radarkite@gmail.com
@@ -20,4 +22,4 @@ Autore MadHatterMatt · idee e suggerimenti: arch.mattia.merusi+radarkite@gmail.
 All'avvio l'app controlla se c'è una versione nuova e chiede se installarla.
 
 ## I tuoi dati
-Restano sul tuo computer (Windows: `%APPDATA%\Radar kite`; Mac: `Libreria/Application Support/Radar kite`). Ognuno scarica i dati per sé: niente viene pubblicato.
+Restano sul tuo computer (Windows: `%APPDATA%\Radar kite`; Mac: `Libreria/Application Support/Radar kite`). Ognuno scarica i dati per sé: niente viene pubblicato. Le tue rose dei venti stanno in `regole-spot.json`. Cartine degli spot © OpenStreetMap contributors.

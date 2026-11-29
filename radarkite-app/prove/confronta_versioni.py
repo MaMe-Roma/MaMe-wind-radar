@@ -86,6 +86,14 @@ def main():
         print('Novita\' della versione nuova (non confrontate): ' + ', '.join(sorted(nuovi)))
     for d in diff[:60]:
         print('  ' + d)
+    attese = {}
+    for r in open(__file__.replace('confronta_versioni.py', 'differenze-attese.txt'), encoding='utf-8'):
+        if '|' in r and not r.startswith('#'):
+            v, m = r.split('|', 1)
+            attese[v.strip()] = m.strip()
+    if diff and b.get('versione') in attese:
+        print(f"Differenze attese per la {b['versione']}: {attese[b['versione']]}")
+        sys.exit(0)
     sys.exit(1 if diff else 0)
 
 

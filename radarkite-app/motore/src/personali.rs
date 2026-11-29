@@ -1,5 +1,5 @@
 //! Regole personali per spot (4.2): direzioni buone scelte sulla rosa dei venti, vento minimo e ore di fila.
-//! Finche' uno spot non ha una regola salvata vale quella di Radar kite (stessi numeri della 3.4).
+//! Finche' uno spot non ha una regola salvata vale quella di partenza: le direzioni scelte da Mattia (29/11/2026).
 //! Le regole stanno nel file regole-spot.json della cartella dell'app, accanto a impostazioni.txt.
 
 use std::collections::HashMap;
@@ -56,6 +56,26 @@ impl Regola {
     }
 }
 
+/// Regole di partenza di Radar kite (4.2): le rose di Mattia, 16 spicchi, 15 kts per 2 ore di fila.
+/// Valgono per tutti finche' non salvano la loro rosa. Gli spot nuovi senza riga qui usano ok/terra di regole.rs.
+const PARTENZA: &[(&str, &[&str])] = &[
+    ("sag", &["SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW"]),
+    ("msn", &["SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW"]),
+    ("fregene", &["SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]),
+    ("ostia", &["SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW"]),
+    ("torva", &["SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW"]),
+    ("anzio", &["NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW"]),
+    ("latina", &["SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW"]),
+    ("fondi", &["ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W"]),
+    ("vigna", &["N", "NNE", "NE", "ENE", "E", "NW", "NNW"]),
+];
+
+fn partenza(id: &str) -> Option<Regola> {
+    PARTENZA.iter().find(|(i, _)| *i == id).map(|(_, d)| Regola {
+        settori: 16, dir: nomi(16).iter().map(|n| d.contains(n)).collect(), soglia: SOGLIA, ore: ORE_MIN, centro: None,
+    })
+}
+
 fn tutte() -> &'static RwLock<HashMap<String, Regola>> {
     static R: OnceLock<RwLock<HashMap<String, Regola>>> = OnceLock::new();
     R.get_or_init(|| RwLock::new(HashMap::new()))
@@ -72,16 +92,22 @@ pub fn carica(cartella: Option<&Path>) {
     *tutte().write().unwrap() = cartella.map(leggi).unwrap_or_default();
 }
 
+/// Regola in uso per lo spot: quella salvata da chi usa l'app, altrimenti quella di partenza.
 pub fn di(id: &str) -> Option<Regola> {
-    tutte().read().unwrap().get(id).cloned()
+    tutte().read().unwrap().get(id).cloned().or_else(|| partenza(id))
+}
+
+/// Vero se lo spot ha una rosa salvata da chi usa l'app.
+pub fn tua(id: &str) -> bool {
+    tutte().read().unwrap().contains_key(id)
 }
 
 pub fn soglia(s: &Spot) -> f64 {
-    tutte().read().unwrap().get(s.id).map(|r| r.soglia).unwrap_or(SOGLIA)
+    di(s.id).map(|r| r.soglia).unwrap_or(SOGLIA)
 }
 
 pub fn ore_min(s: &Spot) -> i64 {
-    tutte().read().unwrap().get(s.id).map(|r| r.ore).unwrap_or(ORE_MIN)
+    di(s.id).map(|r| r.ore).unwrap_or(ORE_MIN)
 }
 
 /// Firma delle regole: quando cambia si rifanno i calcoli dei giorni passati.
@@ -130,6 +156,16 @@ mod prove {
     }
 
     #[test]
+    fn partenza_per_tutti_gli_spot() {
+        for s in crate::regole::spot() {
+            let r = partenza(s.id).expect(s.id);
+            assert_eq!((r.settori, r.soglia, r.ore), (16, SOGLIA, ORE_MIN));
+        }
+        let v = partenza("vigna").unwrap();
+        assert!(v.buona(0.0) && v.buona(90.0) && !v.buona(112.5) && !v.buona(292.5) && v.buona(315.0));
+    }
+
+    #[test]
     fn spicchi_e_confini() {
         let x = r(8, &["N", "SW"]);
         assert!(x.buona(0.0) && x.buona(350.0) && x.buona(359.9) && x.buona(-5.0) && x.buona(365.0));
@@ -153,7 +189,7 @@ mod prove {
         assert!(g.buona(180.0) && g.buona(202.5) && !g.buona(225.0));
         let reset: HashMap<String, String> = [("id".to_string(), "fregene".to_string()), ("reset".to_string(), "1".to_string())].into();
         salva(&d, &reset).unwrap();
-        assert!(di("fregene").is_none());
+        assert!(!tua("fregene") && di("fregene") == partenza("fregene"));
         carica(None);
         let _ = std::fs::remove_dir_all(&d);
     }

@@ -25,10 +25,10 @@ use regole::*;
 use stazioni::Lettura;
 use viaggi::Imp;
 
-pub const VERSIONE: &str = "4.1.3";
-pub const DATA_VERSIONE: &str = "28/11/2026";
+pub const VERSIONE: &str = "4.2.0";
+pub const DATA_VERSIONE: &str = "29/11/2026";
 /// Cambia quando cambia il formato di giorni passati e diario in calcoli.json (cosi' si ricalcolano).
-const VERSIONE_CALCOLI: &str = "4.1-vigna";
+const VERSIONE_CALCOLI: &str = "4.2-rosa";
 pub const AUTORE: &str = "@MadHatterMatt";
 pub const CONTATTO: &str = "arch.mattia.merusi+radarkite@gmail.com";
 
@@ -660,7 +660,7 @@ fn dati_pagina(spot_res: &[EsitoSpot], om: &HashMap<&str, Vec<RigaOm>>, acqua: &
             "wgSpot": r.wg.as_ref().map(|w| w.spot.clone()).unwrap_or_default(), "init": r.wg.as_ref().map(|w| w.init.clone()).unwrap_or_default(),
             "adesso": adesso_v, "giorni": tessere, "aggiornato": ora_txt,
             "costa": regole::costa(s.id).map(|(a, b)| json!([a, b])).unwrap_or_else(|| json!([s.lat, s.lon])),
-            "regola": personali::di(s.id).map(|r| r.json()).unwrap_or(Value::Null), "sogliaSpot": num(personali::soglia(s)), "oreSpot": personali::ore_min(s), "cartina": cartine::file(s.id)
+            "regola": personali::di(s.id).map(|r| r.json()).unwrap_or(Value::Null), "regolaTua": personali::tua(s.id), "sogliaSpot": num(personali::soglia(s)), "oreSpot": personali::ore_min(s), "cartina": cartine::file(s.id)
         }));
     }
     let dati_stazioni: Vec<Value> = stazioni_attive().iter().map(|st| {
