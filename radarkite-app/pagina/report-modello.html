@@ -218,6 +218,9 @@ body.pdf .agg,body.pdf #barra,body.pdf #copiatel,body.pdf .pform,body.pdf .barra
 body.pdf .grid{grid-template-columns:1fr}body.pdf .cal{grid-template-columns:repeat(7,minmax(0,1fr));min-width:0;gap:5px}body.pdf .cg{padding:7px 6px;font-size:12px}body.pdf .cgv{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:3px}body.pdf .cgv b{font-size:14px}body.pdf .cgspot{font-size:12.5px}body.pdf .cgn{font-size:17px}body.pdf .calwrap,body.pdf .scroll{overflow:visible}body.pdf .days{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.cg,.d,.spot,.sta,.conf{break-inside:avoid}}
 .minirosa{border:0;background:none;padding:0;margin:0 0 0 8px;vertical-align:-9px;cursor:pointer;line-height:0;display:inline-block}
+.minirosa.pulsa{animation:pulsa .7s ease-in-out .35s 4}
+@keyframes pulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.6);filter:drop-shadow(0 0 6px #0fa3b1)}}
+@media (prefers-reduced-motion:reduce){.minirosa.pulsa{animation:none;outline:3px solid #0fa3b1;border-radius:50%}}
 .minirosa:focus-visible{outline:2px solid #0e8f9c;outline-offset:2px;border-radius:50%}
 .rosavelo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
 .rosapan{background:var(--panel);color:var(--fg);border-radius:14px;width:min(1000px,100%);max-height:96vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -914,8 +917,9 @@ var D = /*DATI*/null;
         if (gT) t.append(el('tspan', { 'class': 'kg', dx: 4 }, gT));
         gi.append(t);
       }
-      g.addEventListener('click', function () { document.getElementById('spot-' + s.id).scrollIntoView({ block: 'start' }); });
-      box.append(g);
+      // Clic sullo spot: si vola alla sua scheda e la piccola rosa lampeggia. Nel PDF e' un link interno.
+      if (PDF) { var lk = el('a', { href: '#spot-' + s.id }); lk.append(g); box.append(lk); }
+      else { g.addEventListener('click', function () { volaAllo(s); }); box.append(g); }
     });
     }
     disegna();
@@ -1001,6 +1005,14 @@ var D = /*DATI*/null;
     b.innerHTML = '<svg viewBox="-30 -30 460 460" width="30" height="30" aria-hidden="true">' + rosaSvg(ro, false, s.adesso) + '</svg>';
     if (!PDF) b.addEventListener('click', function () { apriRosa(s); });
     return b;
+  }
+  // Dalla mappa alla scheda dello spot: scorre dolcemente e fa lampeggiare la piccola rosa.
+  function volaAllo(s) {
+    var sec = document.getElementById('spot-' + s.id); if (!sec) return;
+    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var r = sec.querySelector('.minirosa'); if (!r) return;
+    r.classList.remove('pulsa'); void r.offsetWidth; r.classList.add('pulsa');
+    setTimeout(function () { r.classList.remove('pulsa'); }, 3200);
   }
   // Pannello: cartina OpenStreetMap ferma (la scarica l'app per chi la usa) con la rosa grande centrata sulla costa.
   function apriRosa(s) {
