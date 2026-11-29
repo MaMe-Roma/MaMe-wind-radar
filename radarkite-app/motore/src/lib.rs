@@ -54,6 +54,8 @@ pub struct Opzioni {
     pub cache: Option<PathBuf>,
     /// Solo per le prove: legge le risposte dalla cache invece che dai siti.
     pub solo_cache: bool,
+    /// Solo per il confronto con la 3.4: solo i suoi 8 spot (--solo-34).
+    pub solo_34: bool,
     /// Solo per le prove: l'istante "adesso" (per confrontare con un report della 3.4).
     pub adesso: Option<NaiveDateTime>,
     /// Solo per le prove: Open-Meteo da un file (come -OmProva della 3.4).
@@ -72,7 +74,7 @@ pub struct Opzioni {
 
 impl Opzioni {
     pub fn nuove(cartella: PathBuf) -> Self {
-        Opzioni { cartella, cache: None, solo_cache: false, adesso: None, om_prova: None, modello: None, fasi: vec![1, 2], automatico: false, link: None, programma: None }
+        Opzioni { cartella, cache: None, solo_cache: false, solo_34: false, adesso: None, om_prova: None, modello: None, fasi: vec![1, 2], automatico: false, link: None, programma: None }
     }
 }
 
@@ -122,8 +124,8 @@ pub fn esegui(o: &Opzioni) -> Result<Esito, String> {
     let dir_dati = o.cartella.join("dati");
     std::fs::create_dir_all(&dir_dati).map_err(|e| format!("cartella dati non creata: {e}"))?;
     let dir_cache = o.cache.clone().unwrap_or_else(|| dir_dati.join("cache"));
-    // Solo cache = confronto con la 3.4: solo i suoi 8 spot, cosi' gli indirizzi delle richieste restano uguali.
-    solo_spot_34(o.solo_cache);
+    // Confronto con la 3.4 (--solo-34): solo i suoi 8 spot, cosi' gli indirizzi delle richieste restano uguali.
+    solo_spot_34(o.solo_34);
     // Regole personali per spot (4.2); nel confronto con la 3.4 valgono quelle di Radar kite.
     personali::carica(if o.solo_cache { None } else { Some(&o.cartella) });
     if !o.solo_cache {

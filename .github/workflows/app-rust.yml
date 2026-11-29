@@ -6,23 +6,34 @@ on:
 
 jobs:
   confronto:
-    name: Stessi numeri della 3.4 (Windows)
+    name: Stessi numeri della versione pubblicata (Windows)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - name: Fuso orario di Roma
         run: tzutil /s "W. Europe Standard Time"
+      - name: Versione pubblicata da confrontare (ultima release)
+        shell: powershell
+        run: |
+          $tag = (Invoke-RestMethod "https://api.github.com/repos/${{ github.repository }}/releases/latest" -Headers @{ Authorization = "Bearer ${{ github.token }}" }).tag_name
+          git fetch --depth=1 origin "refs/tags/${tag}:refs/tags/${tag}"
+          git worktree add pubblicata $tag
+          Write-Output "Confronto con $tag"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: radarkite-app
-      - name: Compila il motore 4.0
-        run: cargo build --release -p motore --manifest-path radarkite-app/Cargo.toml
-      - name: Open-Meteo finto, uguale per 3.4 e 4.0 (dai server di GitHub il servizio va in timeout)
+          workspaces: |
+            radarkite-app
+            pubblicata/radarkite-app
+      - name: Compila il motore nuovo e quello pubblicato
+        run: |
+          cargo build --release -p motore --manifest-path radarkite-app/Cargo.toml
+          cargo build --release -p motore --manifest-path pubblicata/radarkite-app/Cargo.toml
+      - name: Open-Meteo finto, uguale per le due versioni (dai server di GitHub il servizio va in timeout)
         shell: powershell
         run: |
           $oggi = (Get-Date).Date; $loc = @()
-          for ($i = 0; $i -lt 8; $i++) {
+          for ($i = 0; $i -lt 12; $i++) {
             $time = @(); $temp = @(); $code = @(); $rain = @(); $ws = @(); $wg = @(); $wd = @()
             for ($hh = 0; $hh -lt 216; $hh++) {
               $t = $oggi.AddHours($hh); $time += $t.ToString("yyyy-MM-dd'T'HH:mm"); $temp += 14 + [int]($t.Hour -gt 11 -and $t.Hour -lt 17) * 3 + ($hh % 7) * 0.3
@@ -31,27 +42,26 @@ jobs:
             $loc += [ordered]@{ latitude = 41; longitude = 12; hourly = [ordered]@{ time = $time; temperature_2m = $temp; weather_code = $code; precipitation = $rain; wind_speed_10m = $ws; wind_gusts_10m = $wg; wind_direction_10m = $wd } }
           }
           [IO.File]::WriteAllText("$PWD\om-prova.json", (ConvertTo-Json -InputObject $loc -Depth 6 -Compress))
-      - name: Impostazioni di prova uguali per 3.4 e 4.0 (indirizzo pubblico, non quello vero)
+      - name: Impostazioni di prova uguali (indirizzo pubblico, non quello vero)
         shell: powershell
         run: |
           $imp = "casa = Via del Corso 1, Roma`r`nlavoro = Piazza Venezia, Roma (41.89580, 12.48270)`r`npartenza = lavoro`r`ncopia_telefono = no`r`n"
-          [IO.File]::WriteAllText("$PWD\radarkite\impostazioni.txt", $imp)
-          New-Item -ItemType Directory -Force out4 | Out-Null
-          [IO.File]::WriteAllText("$PWD\out4\impostazioni.txt", $imp)
-      - name: Storico e diario finti uguali per 3.4 e 4.0 (dal lunedi' a ieri)
+          foreach ($d in 'outP', 'outN') { New-Item -ItemType Directory -Force "$d\dati" | Out-Null; [IO.File]::WriteAllText("$PWD\$d\impostazioni.txt", $imp) }
+      - name: Storico e diario finti uguali (dal lunedi' a ieri)
         shell: powershell
-        run: python radarkite-app/prove/storico_finto.py (Get-Date -Format yyyy-MM-dd) radarkite\dati out4\dati
-      - name: Radar kite 3.4 (scarica e salva la cache)
-        shell: cmd
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File radarkite\radar-kite.ps1 -Automatico -OmProva "%CD%\om-prova.json" | findstr /v /c:"*" /c:" nodi da "
-      - name: Radar kite 4.0 sulla stessa cache
+        run: python radarkite-app/prove/storico_finto.py (Get-Date -Format yyyy-MM-dd) outP\dati outN\dati
+      - name: Versione pubblicata (scarica e salva la cache)
         shell: powershell
         run: |
-          $h = [IO.File]::ReadAllText("$PWD\radarkite\report.html")
+          & pubblicata\radarkite-app\target\release\rk-motore.exe --cartella outP --cache cacheP --om-prova "$PWD\om-prova.json" --automatico | Select-String -NotMatch '^\s+\*'
+      - name: Versione nuova sulla stessa cache
+        shell: powershell
+        run: |
+          $h = [IO.File]::ReadAllText("$PWD\outP\report.html")
           $creato = [regex]::Match($h, '"creato":"([^"]*)"').Groups[1].Value
-          & radarkite-app\target\release\rk-motore.exe --cartella out4 --cache radarkite\dati\cache --solo-cache --adesso $creato --om-prova "$PWD\om-prova.json" --automatico | Select-String -NotMatch '^\s+\*'
-      - name: Confronto dell'oggetto D
-        run: python radarkite-app/prove/confronta.py radarkite/report.html out4/report.html
+          & radarkite-app\target\release\rk-motore.exe --cartella outN --cache cacheP --solo-cache --adesso $creato --om-prova "$PWD\om-prova.json" --automatico | Select-String -NotMatch '^\s+\*'
+      - name: Confronto dell'oggetto D (tutti gli spot)
+        run: python radarkite-app/prove/confronta_versioni.py outP/report.html outN/report.html
 
   app:
     name: App su ${{ matrix.nome }}

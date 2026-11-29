@@ -21,6 +21,7 @@ fn main() {
     let mut o = motore::Opzioni::nuove(c);
     o.cache = val("--cache").map(PathBuf::from);
     o.solo_cache = a.iter().any(|x| x == "--solo-cache");
+    o.solo_34 = a.iter().any(|x| x == "--solo-34");
     o.om_prova = val("--om-prova").map(PathBuf::from);
     o.modello = val("--modello").map(PathBuf::from);
     o.link = val("--link");
