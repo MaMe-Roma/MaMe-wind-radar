@@ -4,11 +4,11 @@
    "id": "msn",
    "stazione": "Free Kiter MSN",
    "spot": "Marina di San Nicola",
-   "letto_alle": "2026-12-12T20:28:33",
-   "wind_kn": 1.2,
-   "gust_kn": 1.9,
-   "dir": "E",
-   "deg": 86.0,
+   "letto_alle": "2026-12-13T19:58:09",
+   "wind_kn": 2.5,
+   "gust_kn": 2.9,
+   "dir": "ENE",
+   "deg": 77.0,
    "offline": 0,
    "fonte": "https://stazioni3.soluzionimeteo.it/freekitermsn/"
   },
@@ -28,11 +28,11 @@
    "id": "rdt_civitavecchia",
    "stazione": "Riva di Traiano",
    "spot": "Civitavecchia Sant'Agostino",
-   "letto_alle": "2026-12-12T20:12:00",
-   "wind_kn": 6.0,
-   "gust_kn": 6.0,
-   "dir": "E",
-   "deg": 100.0,
+   "letto_alle": "2026-12-13T19:43:00",
+   "wind_kn": 10.0,
+   "gust_kn": 9.0,
+   "dir": "WSW",
+   "deg": 245.0,
    "offline": 0,
    "fonte": "https://www.rivaditraiano.com/meteo-obs/"
   },
@@ -40,11 +40,11 @@
    "id": "anzio_porto",
    "stazione": "Meteo Lazio Anzio Porto",
    "spot": "Anzio Levante",
-   "letto_alle": "2026-12-12T20:10:00",
-   "wind_kn": 7.8,
+   "letto_alle": "2026-12-13T19:40:00",
+   "wind_kn": 10.5,
    "gust_kn": null,
-   "dir": "NNW",
-   "deg": 337.5,
+   "dir": "SSE",
+   "deg": 157.5,
    "offline": 0,
    "fonte": "https://www.meteoregionelazio.it/rete/stazione.php?id=RM-050"
   }
@@ -52,11 +52,11 @@
  "meta": [
   {
    "label": "Come",
-   "value": "Letto in automatico da GitHub Actions (MaMe-Roma/mame-wind-radar) alle 20:28 del 12/12/2026: lettura salvata, non in diretta."
+   "value": "Letto in automatico da GitHub Actions (MaMe-Roma/mame-wind-radar) alle 19:58 del 13/12/2026: lettura salvata, non in diretta."
   },
   {
    "label": "Letto",
-   "value": "2026-12-12T20:28:53"
+   "value": "2026-12-13T19:58:33"
   },
   {
    "label": "Raffica",
