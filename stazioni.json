@@ -4,11 +4,11 @@
    "id": "msn",
    "stazione": "Free Kiter MSN",
    "spot": "Marina di San Nicola",
-   "letto_alle": "2026-12-26T17:49:10",
-   "wind_kn": 2.2,
+   "letto_alle": "2026-12-26T21:30:45",
+   "wind_kn": 2.7,
    "gust_kn": 2.9,
-   "dir": "NNE",
-   "deg": 28.0,
+   "dir": "SSW",
+   "deg": 194.0,
    "offline": 0,
    "fonte": "https://stazioni3.soluzionimeteo.it/freekitermsn/"
   },
@@ -28,11 +28,11 @@
    "id": "rdt_civitavecchia",
    "stazione": "Riva di Traiano",
    "spot": "Civitavecchia Sant'Agostino",
-   "letto_alle": "2026-12-26T17:44:00",
-   "wind_kn": 7.0,
-   "gust_kn": 7.0,
-   "dir": "NNE",
-   "deg": 29.0,
+   "letto_alle": "2026-12-26T21:28:00",
+   "wind_kn": 2.0,
+   "gust_kn": 2.0,
+   "dir": "SE",
+   "deg": 132.0,
    "offline": 0,
    "fonte": "https://www.rivaditraiano.com/meteo-obs/"
   },
@@ -40,11 +40,11 @@
    "id": "anzio_porto",
    "stazione": "Meteo Lazio Anzio Porto",
    "spot": "Anzio Levante",
-   "letto_alle": "2026-12-26T17:30:00",
-   "wind_kn": 7.2,
+   "letto_alle": "2026-12-26T21:10:00",
+   "wind_kn": 6.0,
    "gust_kn": null,
-   "dir": "NW",
-   "deg": 315.0,
+   "dir": "N",
+   "deg": 0.0,
    "offline": 0,
    "fonte": "https://www.meteoregionelazio.it/rete/stazione.php?id=RM-050"
   }
@@ -52,15 +52,19 @@
  "meta": [
   {
    "label": "Come",
-   "value": "Letto in automatico da GitHub Actions (MaMe-Roma/mame-wind-radar) alle 17:49 del 26/12/2026: lettura salvata, non in diretta."
+   "value": "Letto in automatico da GitHub Actions (MaMe-Roma/mame-wind-radar) alle 21:31 del 26/12/2026: lettura salvata, non in diretta."
   },
   {
    "label": "Letto",
-   "value": "2026-12-26T17:49:32"
+   "value": "2026-12-26T21:31:03"
   },
   {
    "label": "Raffica",
    "value": "MSN e Lega Navale: raffica attuale. Riva di Traiano: raffica dell'ultima osservazione. Anzio Porto: ultima raffica, spesso non disponibile; i dati arrivano con 20–30 minuti di ritardo."
+  },
+  {
+   "label": "Errori",
+   "value": "Lega Navale Ostia: URLError: <urlopen error timed out>"
   }
  ]
 }
