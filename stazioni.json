@@ -4,11 +4,11 @@
    "id": "msn",
    "stazione": "Free Kiter MSN",
    "spot": "Marina di San Nicola",
-   "letto_alle": "2026-12-26T11:54:00",
-   "wind_kn": 4.5,
-   "gust_kn": 7.0,
-   "dir": "N",
-   "deg": 7.0,
+   "letto_alle": "2026-12-26T17:49:10",
+   "wind_kn": 2.2,
+   "gust_kn": 2.9,
+   "dir": "NNE",
+   "deg": 28.0,
    "offline": 0,
    "fonte": "https://stazioni3.soluzionimeteo.it/freekitermsn/"
   },
@@ -16,11 +16,11 @@
    "id": "lni_ostia",
    "stazione": "Lega Navale Ostia",
    "spot": "Ostia",
-   "letto_alle": "2026-12-26T11:54:25",
-   "wind_kn": 10.5,
-   "gust_kn": 9.5,
-   "dir": "NNW",
-   "deg": 346.0,
+   "letto_alle": "2026-12-26T17:49:28",
+   "wind_kn": 1.7,
+   "gust_kn": 2.5,
+   "dir": "N",
+   "deg": 350.0,
    "offline": 0,
    "fonte": "https://www.leganavaleostia.it/situazione-attuale/"
   },
@@ -28,11 +28,11 @@
    "id": "rdt_civitavecchia",
    "stazione": "Riva di Traiano",
    "spot": "Civitavecchia Sant'Agostino",
-   "letto_alle": "2026-12-26T11:44:00",
+   "letto_alle": "2026-12-26T17:44:00",
    "wind_kn": 7.0,
-   "gust_kn": 10.0,
+   "gust_kn": 7.0,
    "dir": "NNE",
-   "deg": 30.0,
+   "deg": 29.0,
    "offline": 0,
    "fonte": "https://www.rivaditraiano.com/meteo-obs/"
   },
@@ -40,11 +40,11 @@
    "id": "anzio_porto",
    "stazione": "Meteo Lazio Anzio Porto",
    "spot": "Anzio Levante",
-   "letto_alle": "2026-12-26T11:40:00",
+   "letto_alle": "2026-12-26T17:30:00",
    "wind_kn": 7.2,
    "gust_kn": null,
-   "dir": "NNW",
-   "deg": 337.5,
+   "dir": "NW",
+   "deg": 315.0,
    "offline": 0,
    "fonte": "https://www.meteoregionelazio.it/rete/stazione.php?id=RM-050"
   }
@@ -52,11 +52,11 @@
  "meta": [
   {
    "label": "Come",
-   "value": "Letto in automatico da GitHub Actions (MaMe-Roma/mame-wind-radar) alle 11:54 del 26/12/2026: lettura salvata, non in diretta."
+   "value": "Letto in automatico da GitHub Actions (MaMe-Roma/mame-wind-radar) alle 17:49 del 26/12/2026: lettura salvata, non in diretta."
   },
   {
    "label": "Letto",
-   "value": "2026-12-26T11:54:28"
+   "value": "2026-12-26T17:49:32"
   },
   {
    "label": "Raffica",
