@@ -4,11 +4,11 @@
    "id": "msn",
    "stazione": "Free Kiter MSN",
    "spot": "Marina di San Nicola",
-   "letto_alle": "2026-12-30T12:45:01",
-   "wind_kn": 2.5,
-   "gust_kn": 2.9,
-   "dir": "E",
-   "deg": 80.0,
+   "letto_alle": "2026-12-30T19:45:42",
+   "wind_kn": 7.0,
+   "gust_kn": 8.0,
+   "dir": "SE",
+   "deg": 129.0,
    "offline": 0,
    "fonte": "https://stazioni3.soluzionimeteo.it/freekitermsn/"
   },
@@ -16,11 +16,11 @@
    "id": "lni_ostia",
    "stazione": "Lega Navale Ostia",
    "spot": "Ostia",
-   "letto_alle": "2026-12-30T12:45:06",
-   "wind_kn": 9.5,
-   "gust_kn": 8.7,
+   "letto_alle": "2026-12-30T19:45:43",
+   "wind_kn": 14.0,
+   "gust_kn": 12.2,
    "dir": "ESE",
-   "deg": 121.0,
+   "deg": 123.0,
    "offline": 0,
    "fonte": "https://www.leganavaleostia.it/situazione-attuale/"
   },
@@ -28,11 +28,11 @@
    "id": "rdt_civitavecchia",
    "stazione": "Riva di Traiano",
    "spot": "Civitavecchia Sant'Agostino",
-   "letto_alle": "2026-12-30T12:28:00",
-   "wind_kn": 12.0,
-   "gust_kn": 13.0,
-   "dir": "SE",
-   "deg": 139.0,
+   "letto_alle": "2026-12-30T19:28:00",
+   "wind_kn": 6.0,
+   "gust_kn": 5.0,
+   "dir": "SSE",
+   "deg": 167.0,
    "offline": 0,
    "fonte": "https://www.rivaditraiano.com/meteo-obs/"
   },
@@ -40,8 +40,8 @@
    "id": "anzio_porto",
    "stazione": "Meteo Lazio Anzio Porto",
    "spot": "Anzio Levante",
-   "letto_alle": "2026-12-30T12:30:00",
-   "wind_kn": 9.9,
+   "letto_alle": "2026-12-30T19:30:00",
+   "wind_kn": 13.2,
    "gust_kn": null,
    "dir": "ENE",
    "deg": 67.5,
@@ -52,11 +52,11 @@
  "meta": [
   {
    "label": "Come",
-   "value": "Letto in automatico da GitHub Actions (MaMe-Roma/mame-wind-radar) alle 12:45 del 30/12/2026: lettura salvata, non in diretta."
+   "value": "Letto in automatico da GitHub Actions (MaMe-Roma/mame-wind-radar) alle 19:45 del 30/12/2026: lettura salvata, non in diretta."
   },
   {
    "label": "Letto",
-   "value": "2026-12-30T12:45:14"
+   "value": "2026-12-30T19:45:45"
   },
   {
    "label": "Raffica",
