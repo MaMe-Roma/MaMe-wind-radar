@@ -4,11 +4,11 @@
    "id": "msn",
    "stazione": "Free Kiter MSN",
    "spot": "Marina di San Nicola",
-   "letto_alle": "2027-01-01T21:27:59",
-   "wind_kn": 15.9,
-   "gust_kn": 17.9,
-   "dir": "SW",
-   "deg": 214.0,
+   "letto_alle": "2027-01-02T12:17:52",
+   "wind_kn": 17.5,
+   "gust_kn": 19.8,
+   "dir": "S",
+   "deg": 181.0,
    "offline": 0,
    "fonte": "https://stazioni3.soluzionimeteo.it/freekitermsn/"
   },
@@ -16,11 +16,11 @@
    "id": "lni_ostia",
    "stazione": "Lega Navale Ostia",
    "spot": "Ostia",
-   "letto_alle": "2026-12-31T20:58:46",
-   "wind_kn": 18.3,
-   "gust_kn": 18.3,
-   "dir": "WSW",
-   "deg": 245.0,
+   "letto_alle": "2027-01-02T12:17:53",
+   "wind_kn": 20.8,
+   "gust_kn": 20.8,
+   "dir": "SSW",
+   "deg": 194.0,
    "offline": 0,
    "fonte": "https://www.leganavaleostia.it/situazione-attuale/"
   },
@@ -28,11 +28,11 @@
    "id": "rdt_civitavecchia",
    "stazione": "Riva di Traiano",
    "spot": "Civitavecchia Sant'Agostino",
-   "letto_alle": "2027-01-01T21:10:00",
-   "wind_kn": 11.0,
+   "letto_alle": "2027-01-02T12:14:00",
+   "wind_kn": 15.0,
    "gust_kn": 11.0,
-   "dir": "SW",
-   "deg": 223.0,
+   "dir": "S",
+   "deg": 184.0,
    "offline": 0,
    "fonte": "https://www.rivaditraiano.com/meteo-obs/"
   },
@@ -40,11 +40,11 @@
    "id": "anzio_porto",
    "stazione": "Meteo Lazio Anzio Porto",
    "spot": "Anzio Levante",
-   "letto_alle": "2027-01-01T21:10:00",
-   "wind_kn": 12.4,
+   "letto_alle": "2027-01-02T12:00:00",
+   "wind_kn": 16.3,
    "gust_kn": null,
-   "dir": "SW",
-   "deg": 225.0,
+   "dir": "S",
+   "deg": 180.0,
    "offline": 0,
    "fonte": "https://www.meteoregionelazio.it/rete/stazione.php?id=RM-050"
   }
@@ -52,19 +52,15 @@
  "meta": [
   {
    "label": "Come",
-   "value": "Letto in automatico da GitHub Actions (MaMe-Roma/mame-wind-radar) alle 21:28 del 01/01/2027: lettura salvata, non in diretta."
+   "value": "Letto in automatico da GitHub Actions (MaMe-Roma/mame-wind-radar) alle 12:17 del 02/01/2027: lettura salvata, non in diretta."
   },
   {
    "label": "Letto",
-   "value": "2027-01-01T21:28:17"
+   "value": "2027-01-02T12:17:55"
   },
   {
    "label": "Raffica",
    "value": "MSN e Lega Navale: raffica attuale. Riva di Traiano: raffica dell'ultima osservazione. Anzio Porto: ultima raffica, spesso non disponibile; i dati arrivano con 20–30 minuti di ritardo."
-  },
-  {
-   "label": "Errori",
-   "value": "Lega Navale Ostia: URLError: <urlopen error timed out>"
   }
  ]
 }
